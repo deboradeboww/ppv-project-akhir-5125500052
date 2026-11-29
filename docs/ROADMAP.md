@@ -35,44 +35,49 @@ Dokumen ini memetakan rencana pengembangan mingguan aplikasi manajemen tugas dar
 
 ---
 
-## [v0.4.0] - 2026-11-15
-
-P12: Komponen Reusable, Penyimpanan Aman, dan Rilis Versioning
-
-### Ditambahkan
-- Modul komponen reusable `src/komponen.js` berisi `KartuTugas(task)` dan `PesanKosong(pesan, { gambar, alt })`. `KartuTugas` dipakai untuk setiap item daftar tugas, `PesanKosong` dipakai di daftar tugas, catatan cepat, dan jadwal kuliah.
-- Penyimpanan data tugas ke `localStorage` dengan kunci berversi `proyek-tugas:v1`; sebelumnya hanya pengaturan yang tersimpan.
-- Cadangan di memori di `src/storage.js` dan fungsi `penyimpananTersedia()`, sehingga aplikasi tetap berjalan saat `localStorage` diblokir atau penuh.
-- Toast peringatan bila penyimpanan peramban tidak tersedia (data tidak tersimpan setelah halaman ditutup).
-- Ekspor `bacaPengaturanMentah` dan `simpanPengaturanMentah` di `src/storage.js` untuk dipakai `state.js`.
-- `README.md` lengkap dan penandaan Sprint 4 di `ROADMAP.md`.
-
-### Diubah
-- `KartuTugas` dibangun dengan `createElement` dan `textContent` tanpa `innerHTML`, sehingga teks pengguna dan `id` tidak diperlakukan sebagai kode HTML.
-- `src/state.js` merapikan data saat dimuat: tipe tiap field dipastikan benar, `id` dipastikan unik, dan pengaturan tidak valid kembali ke nilai bawaan.
-- `renderTugas()` di `src/ui.js` memakai komponen `KartuTugas`, sehingga markup kartu tidak lagi ditulis ulang di `ui.js`.
-
-### Diperbaiki
-- Aplikasi tidak lagi mati saat isi `proyek-tugas:v1` rusak. `muatTugasLokal()` tidak pernah melempar galat dan menyaring item yang bukan objek atau tanpa judul teks (diuji lewat DevTools: JSON rusak dan item rusak).
-
-**Riwayat lengkap:** lihat [CHANGELOG.md](./docs/CHANGELOG.md)
+### **P12: Komponen Reusable, Penyimpanan Aman, & Rilis Versioning [SELESAI]**
+- **Fitur MVP yang Dikerjakan**: Komponen antarmuka yang dapat digunakan kembali dan penyimpanan data lokal yang aman/tervalidasi.
+- **Deliverable**:
+  * Komponen UI modular (`KartuTugas`, `PesanKosong`).
+  * Manajemen *Local Storage* yang tervalidasi.
+  * Pembaharuan `README.md` dan pembuatan `CHANGELOG.md`.
+  * Tag rilis `v0.4.0` di GitHub.
+- **Bukti**:
+  * Berkas `docs/CHANGELOG.md` tercantum di repositori.
+  * Tag dan Release `v0.4.0` terpublikasi di GitHub.
+  * Uji data rusak lewat DevTools (JSON rusak dan item rusak): aplikasi tetap hidup.
 
 ---
 
-### **P13: Validasi Konsep Produk**
+### **P13: Validasi Konsep Produk [SELESAI]**
 - **Fitur MVP yang Dikerjakan**: Finalisasi seluruh alur pengguna (*user flow*) dan persiapan pengujian produk (Tugas 7).
 - **Deliverable**:
   * Dokumen validasi konsep produk dan pengujian kelayakan alur aplikasi.
 - **Bukti**:
-  * Laporan/berkas pengujian konsep produk (Tugas 7).
+  * Halaman konsep produk di `docs/konsep/` (commit 0c471e3) dan PDF Tugas 7.
+  * Uji alur utama ke 3 teman (Tari, Izza, Faisal) dan uji sendiri dengan waktu 15–50 detik, di bawah target charter (≤ 2 menit).
 
 ---
 
 ### **P14: Demo Akhir Proyek**
 - **Fitur MVP yang Dikerjakan**: Peluncuran aplikasi versi final secara penuh (MVP Lengkap).
 - **Deliverable**:
-  * Presentasi dan demonstrasi langsung fitur aplikasi.
+  * Presentasi dan demonstrasi langsung fitur aplikasi, dengan kit demo (`demo-kit.js`, alamat `?demo=1`) dan data contoh.
   * Repositori proyek akhir yang bersih dan terdokumentasi secara utuh.
+  * Slide PDF `NRP_Nama_PPV_DemoAkhir.pdf`.
 - **Bukti**:
-  * Tautan repositori GitHub final (`ppv-project-akhir-5125500052`).
+  * Tautan repositori GitHub final (`ppv-project-akhir-5125500052`) dengan tag `v1.0.0`.
   * Sesi demonstrasi/presentasi di depan penguji.
+
+---
+
+## Rencana vs Terealisasi
+
+| Sprint | Rencana | Terealisasi | Catatan |
+|---|---|---|---|
+| P09 | Integrasi pustaka | Bootstrap 5.3.2 terpasang | Sesuai rencana |
+| P10 | Debugging dan branching | Bug modal dan audio ganda diperbaiki | Sesuai rencana |
+| P11 | Modularisasi JS | Kode dipecah menjadi ES Modules di `src/` | Sesuai rencana |
+| P12 | Komponen dan penyimpanan aman | Tag `v0.4.0` | Penyimpanan tugas direncanakan di Sprint 7 pada charter P09, dikerjakan lebih awal karena data yang hilang saat dimuat ulang merusak kepercayaan pengguna |
+| P13 | Validasi konsep | Halaman konsep dan uji ke 3 teman | Catatan cepat dan jadwal belum tersimpan permanen (diputuskan belum perlu) |
+| P14 | Demo akhir | Tag `v1.0.0` dengan kit demo | Klaim "100% luring" di charter belum terpenuhi karena Bootstrap dimuat dari CDN |
