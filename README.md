@@ -1,8 +1,8 @@
 # Sistem Manajemen Tugas Interaktif
 
-Mahasiswa sering kali kesulitan mengelola dan melacak tenggat waktu tugas kuliah, jadwal harian, serta catatan penting secara efisien dalam satu platform yang praktis dan terintegrasi. Aplikasi ini menyatukan daftar tugas, catatan cepat, dan jadwal kuliah dalam satu halaman web yang bisa dipakai secara luring.
+Mahasiswa sering kali kesulitan mengelola dan melacak tenggat waktu tugas kuliah, jadwal harian, serta catatan penting secara efisien dalam satu platform yang praktis dan terintegrasi. Aplikasi ini menyatukan daftar tugas, catatan cepat, dan jadwal kuliah dalam satu halaman web; data tugas tersimpan di peramban sehingga tetap ada saat halaman dimuat ulang.
 
-**Versi saat ini:** v0.4.0 (lihat [CHANGELOG](./docs/CHANGELOG.md))
+**Versi saat ini:** v1.0.0 (lihat [CHANGELOG](./docs/CHANGELOG.md))
 
 ## 🚀 Cara Menjalankan
 
@@ -15,6 +15,17 @@ Aplikasi memakai ES Modules, jadi **harus dijalankan lewat server lokal**, bukan
    * `python -m http.server 5500` lalu buka `http://127.0.0.1:5500`, atau
    * `npx vite`
 
+## 🎬 Mode Demo
+
+Untuk Demo Akhir (P14), aplikasi dilengkapi kit demo. Buka alamat berakhiran `?demo=1`, misalnya `http://127.0.0.1:5500/index.html?demo=1`:
+
+* **Isi contoh** mengisi 3 tugas contoh (status berbeda) lalu memuat ulang halaman.
+* **Reset** menghapus data tugas dan pengaturan lalu memuat ulang.
+* Pengatur waktu berubah oranye pada menit ke-5 dan merah pada menit ke-7.
+* Kesalahan muncul sebagai spanduk merah dengan tombol **Muat ulang** (tetap tercatat di Console).
+
+Tanpa `?demo=1` kit tidak aktif dan aplikasi berjalan seperti biasa.
+
 ## ✨ Fitur MVP dan Statusnya
 
 | No | Fitur | Prioritas | Status |
@@ -23,20 +34,23 @@ Aplikasi memakai ES Modules, jadi **harus dijalankan lewat server lokal**, bukan
 | 2 | Daftar tugas dengan *progress bar* otomatis dan filter kategori/prioritas | Must | Selesai |
 | 3 | Catatan cepat (*sticky notes*) dengan pilihan warna dan *pin* | Should | Selesai |
 | 4 | Jadwal kuliah harian (tambah/ubah/hapus, termasuk Sabtu dan Minggu) | Should | Selesai |
-| 5 | Efek suara dan aset gambar lokal (*offline-capable*) | Could | Selesai |
+| 5 | Efek suara dan aset gambar lokal | Could | Selesai |
 | 6 | Profil pengguna, pengaturan suara, ukuran font, dan mode gelap | Tambahan | Selesai |
-| 7 | Penyimpanan data tugas dan pengaturan ke `localStorage` yang tahan data rusak | Sprint 4 | Selesai |
-| 8 | Sinkronisasi multi-pengguna berbasis *cloud* | Won't Have | Tidak dibuat pada MVP |
+| 7 | Data tugas dan pengaturan tersimpan di `localStorage`, tahan data rusak dan penyimpanan diblokir | Sprint 4 | Selesai |
+| 8 | Catatan cepat dan jadwal kuliah tersimpan permanen | Rencana | Belum (hanya di memori selama halaman terbuka) |
+| 9 | Sinkronisasi multi-pengguna berbasis *cloud* | Won't Have | Tidak dibuat pada MVP |
 
 ## 🗂️ Struktur Proyek dan Modul
 
 ```
 PROTOTIPE TODOLIST/
 ├── index.html          # satu-satunya <script type="module" src="src/main.js">
+├── demo-kit.js         # kit demo (aktif hanya dengan ?demo=1)
 ├── style.css
 ├── manifest.json
 ├── assets/             # click.mp3, notification.mp3, empty-note.png, empty-task.png, fontawesome/
 ├── docs/               # CHARTER.md, ROADMAP.md, CHANGELOG.md
+│   └── konsep/         # halaman konsep produk (index.html, konsep.js, tampil.js)
 ├── MODULE_MAP.md
 ├── DEPENDENCIES.md
 ├── DEBUG_LOG.md
@@ -65,13 +79,13 @@ Arah import satu arah (tanpa dependensi melingkar). Penjelasan lengkap ada di [M
 | `task.priority` | Prioritas; dipakai juga untuk kelas CSS `tag-prio-<nilai>`. |
 | `task.status` | `Belum Selesai`, `Sedang Dikerjakan`, atau `Selesai`. |
 
-* Semua teks pengguna dimasukkan lewat `textContent`, sehingga judul seperti `<b>tebal</b>` tampil sebagai teks biasa.
+* Komponen dibangun dengan `createElement` dan `textContent` (tanpa `innerHTML`), sehingga judul seperti `<b>tebal</b>` tampil sebagai teks biasa.
 * Elemen aksi memakai atribut `data-aksi` yang ditangani lewat delegasi event di `main.js`: `ubah-status`, `edit-tugas`, `hapus-tugas` (disertai `data-id`).
-* Dipakai di seluruh item daftar tugas, sehingga markup kartu ditulis sekali.
+* Dipakai oleh `renderTugas()` di `ui.js` untuk setiap item daftar tugas, sehingga markup kartu ditulis sekali.
 
-### `PesanKosong(pesan)` → `HTMLElement`
+### `PesanKosong(pesan, { gambar, alt }?)` → `HTMLElement`
 
-Menampilkan keadaan kosong (`.empty-state`) dengan teks `pesan` yang dimasukkan lewat `textContent`. Dipakai saat daftar tugas atau catatan kosong.
+Menampilkan keadaan kosong (`.empty-state`). `pesan` dimasukkan lewat `textContent`; `gambar` dan `alt` opsional. Dipakai di tiga tempat: daftar tugas, catatan cepat, dan jadwal kuliah.
 
 ## 💾 Kontrak Penyimpanan (`src/storage.js`)
 
@@ -79,10 +93,13 @@ Menampilkan keadaan kosong (`.empty-state`) dengan teks `pesan` yang dimasukkan 
 |---|---|
 | `KUNCI_TUGAS` | `'proyek-tugas:v1'`, kunci berversi untuk data tugas. |
 | `KUNCI_PENGATURAN` | `'proyek-pengaturan:v1'`, kunci berversi untuk pengaturan. |
-| `muatTugasLokal()` | Membaca `localStorage` setiap dipanggil. Selalu mengembalikan array dan **tidak pernah melempar galat**. JSON rusak, nilai bukan array, atau penyimpanan diblokir menghasilkan `[]`; item rusak (bukan objek atau tanpa judul teks) disaring. |
-| `simpanTugasLokal(data)` | Menulis JSON ke `KUNCI_TUGAS` dengan `try/catch`; tidak melempar galat saat penyimpanan penuh atau diblokir. |
-| `bacaPengaturanMentah()` | Mengembalikan objek pengaturan atau `null` bila belum ada atau rusak. |
-| `simpanPengaturanMentah(data)` | Menulis pengaturan ke `KUNCI_PENGATURAN` dengan `try/catch`. |
+| `muatTugasLokal()` | Membaca `localStorage` setiap dipanggil. Selalu mengembalikan array dan **tidak pernah melempar galat**. JSON rusak, nilai bukan array, atau penyimpanan diblokir menghasilkan `[]` (atau isi cadangan memori); item rusak (bukan objek atau tanpa judul teks) disaring. |
+| `simpanTugasLokal(data)` | Menulis ke cadangan memori dan `localStorage` dengan `try/catch`. Mengembalikan `true` bila tersimpan permanen, `false` bila gagal (diblokir/penuh); tidak pernah melempar. |
+| `bacaPengaturanMentah()` | Mengembalikan objek pengaturan, atau `null` bila belum ada atau rusak. |
+| `simpanPengaturanMentah(data)` | Sama seperti `simpanTugasLokal`, untuk `KUNCI_PENGATURAN`. |
+| `penyimpananTersedia()` | `false` bila operasi `localStorage` terakhir gagal. |
+
+Lapisan di atasnya: `state.js` merapikan data yang dimuat (tipe field dipastikan benar, `id` dipastikan unik, pengaturan tidak valid kembali ke bawaan). Bila penyimpanan gagal, `state.js` menyimpan satu pesan peringatan yang ditampilkan `ui.js` sebagai toast, dan data tetap bisa dipakai dari memori selama halaman terbuka.
 
 Bila nanti struktur data berubah, naikkan versi kunci (misalnya `proyek-tugas:v2`) dan tulis migrasi dari kunci lama.
 
@@ -101,20 +118,24 @@ Penyimpanan diuji dengan merusak isi `localStorage` lewat DevTools (Application 
 |---|---|
 | Bootstrap 5.3.2 | https://getbootstrap.com |
 | Font Awesome (lokal di `assets/fontawesome`) | https://fontawesome.com |
-| `click.mp3`, `notification.mp3` | [Pixabay] |
-| `empty-note.png`, `empty-task.png` | [AI Gemini] |
+| `click.mp3`, `notification.mp3` | Pixabay (https://pixabay.com) |
+| `empty-note.png`, `empty-task.png` | Dibuat dengan Google Gemini (AI) |
+| `demo-kit.js` | Lampiran tugas Demo Akhir PPV (TB033109) dari dosen pengampu Aji Sapta Pramulen, S.T., M.T.; dipakai tanpa perubahan |
 
 Rincian pustaka lain ada di [DEPENDENCIES.md](./DEPENDENCIES.md).
 
 ## 🤖 Penggunaan Asisten AI
 
-Bagian kode berikut dibantu asisten AI (Claude, Anthropic): [isi, misalnya `src/komponen.js`, `src/storage.js`, README ini].
+Bagian berikut dibantu asisten AI `README.md`, `docs/CHANGELOG.md`, dan `docs/ROADMAP.md`. Hasilnya diuji sendiri lewat DevTools (skenario S2 dan S5) dan dijalankan di peramban.
+
+Prompt: persiapan demo akhir (P14).
 
 ## 🔗 Tautan Dokumen
 
 * [Project Charter](./docs/CHARTER.md)
 * [Project Roadmap](./docs/ROADMAP.md)
 * [Changelog](./docs/CHANGELOG.md)
+* [Konsep Produk](./docs/konsep/index.html)
 * [Peta Modul](./MODULE_MAP.md)
 * [Dependensi](./DEPENDENCIES.md)
 * [Debug Log](./DEBUG_LOG.md)
