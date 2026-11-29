@@ -452,7 +452,22 @@
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     
+        <!-- Kit demo (aktif hanya bila alamat diakhiri ?demo=1): atur data contoh, lalu muat kit SEBELUM script utama -->
+    <script>
+        window.DEMO_KIT = {
+            kunciStorage: ['proyek-tugas:v1', 'proyek-pengaturan:v1'],
+            isiContoh() {
+                localStorage.setItem('proyek-tugas:v1', JSON.stringify([
+                    { id: 't_demo1', title: 'Laporan Praktikum Pemrograman Visual', category: 'Praktikum Pemrograman Visual', deadline: '2026-12-03', priority: 'Tinggi', status: 'Sedang Dikerjakan' },
+                    { id: 't_demo2', title: 'Konten Instagram Carousel', category: 'Workshop Produksi Konten', deadline: '2026-12-05', priority: 'Sedang', status: 'Belum Selesai' },
+                    { id: 't_demo3', title: 'Revisi Poster Kampanye', category: 'Workshop Produksi Konten', deadline: '2026-12-08', priority: 'Rendah', status: 'Selesai' },
+                ]));
+            },
+        };
+    </script>
+    <script src="demo-kit.js"></script>
+
     <!-- Titik masuk ES Module (src/main.js mengimpor modul lain, termasuk pembungkus pustaka UI) -->
     <script type="module" src="src/main.js"></script>
 </body>
-</html>`
+</html>
