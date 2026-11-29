@@ -116,6 +116,15 @@ if (el.taskTitleInput) el.taskTitleInput.addEventListener('input', Ui.hilangkanE
 if (el.taskCategoryInput) el.taskCategoryInput.addEventListener('change', Ui.hilangkanErrorKategori);
 if (el.taskDeadlineInput) el.taskDeadlineInput.addEventListener('change', Ui.hilangkanErrorDeadline);
 
+// Klik di bagian mana pun pada kolom tanggal membuka kalender (usulan uji pengguna)
+['taskDeadline', 'editTaskDeadline'].forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener('click', () => {
+        try { input.showPicker(); } catch (err) { /* peramban lama: pakai perilaku bawaan */ }
+    });
+});
+
 function prosesTambahTugas() {
     // Jika belum lengkap: tampilkan error merah, TANPA toast sukses
     if (!Ui.validasiFormTugas()) return;
